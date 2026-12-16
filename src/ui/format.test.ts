@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatPercent } from '@/ui/format'
+import { formatPercent1 } from '@/ui/format'
 
-test.each([[0.31234, '31.23%'], [1, '100.00%'], [0, '0.00%'], [-0, '0.00%'], [0.999999, '100.00%']])(
-  'formatPercent(%s) は %s', (p, text) => { expect(formatPercent(p)).toBe(text) })
+test.each([[0.42707, '42.7%'], [1, '100.0%'], [0, '0.0%'], [-0, '0.0%'], [0.999999, '100.0%']])(
+  'formatPercent1(%s) は %s', (p, text) => { expect(formatPercent1(p)).toBe(text) })

@@ -118,3 +118,8 @@ test('計算待ちのあいだ、消したパターンの値が別の名前の�
   expect(screen.getByRole('meter', { name: 'B' })).toHaveAttribute('aria-valuenow', '60')
   expect(screen.queryByText('20.0%')).not.toBeInTheDocument()
 })
+
+test('結果の領域は aria-live="polite"（自動の再計算や再実行を読み上げる）', () => {
+  render(<ResultPanel input={input('A')} hasErrors={false} runSimulation={() => result(0.5)} />)
+  expect(screen.getByTestId('results')).toHaveAttribute('aria-live', 'polite')
+})

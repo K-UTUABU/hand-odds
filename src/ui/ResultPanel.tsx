@@ -32,7 +32,7 @@ export default function ResultPanel({ input, hasErrors, runSimulation }: Props) 
   const text = (p: number | undefined) => (p === undefined ? '—' : formatPercent1(p))
   return (
     <div>
-      <div data-testid="results" aria-busy={pending} className={`space-y-3 ${pending ? 'opacity-80' : ''}`}>
+      <div data-testid="results" aria-busy={pending} aria-live="polite" className={`space-y-3 ${pending ? 'opacity-80' : ''}`}>
         {input.patterns.map((p, i) => {
           const name = displayName(p, i, 'パターン')
           const first = i === 0

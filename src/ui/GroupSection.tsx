@@ -4,7 +4,7 @@ import { btnCls, FieldErrors, fieldCls, NumberInput, type SectionProps } from '@
 
 export default function GroupSection({ state, errors, dispatch }: SectionProps) {
   const { groups, deckSize } = state
-  // デッキ枚数・各枚数・合計がすべて正しいときだけ、その他の枚数を出す
+  // デッキ枚数・各枚数・合計がすべて正しいときだけ、その他の枚数を出す（誤りのあいだは — と「未定」）
   const ok = !errors.some(e => ['deckSize', 'groups'].includes(e.field) || e.field.startsWith('group:'))
   const other = deckSize - groups.reduce((sum, g) => sum + g.count, 0)
   return (
@@ -26,7 +26,10 @@ export default function GroupSection({ state, errors, dispatch }: SectionProps) 
           </div>
         )
       })}
-      {ok && <p className="text-muted">{`その他 ${other} 枚（自動）`}</p>}
+      <p className="text-muted">
+        {ok ? `その他 ${other} 枚（自動）` : 'その他 — 枚（自動）'}
+        {!ok && <span className="sr-only">未定</span>}
+      </p>
       <FieldErrors errors={errors} field="groups" />
       <button type="button" disabled={groups.length >= LIMITS.groupMax} className={btnCls}
         onClick={() => dispatch({ type: 'addGroup' })}>グループを追加</button>

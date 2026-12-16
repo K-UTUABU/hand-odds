@@ -79,9 +79,18 @@ const cases: { no: number; input: TableInput; pattern: number | 'any'; expected:
   },
 ]
 
+// 正解から標準誤差の 4 倍以内か。正解が 0 や 1 だと幅が 0 になるので、以下で比べ、浮動小数点の誤差ぶん 1e-12 を足す。
+const withinFourSigma = (actual: number, expected: number) =>
+  Math.abs(actual - expected) <= 4 * Math.sqrt((expected * (1 - expected)) / TRIALS) + 1e-12
+
+test('一致の判定：正解が 0 や 1 のとき、シミュレーションも同じ値なら一致とみなす', () => {
+  expect(withinFourSigma(0, 0)).toBe(true)
+  expect(withinFourSigma(1, 1)).toBe(true)
+  expect(withinFourSigma(0.001, 0)).toBe(false)
+})
+
 test.each(cases)('検算表 $no', ({ no, input, pattern, expected }) => {
   const result = simulate(input, { trials: TRIALS, seed: no })
   const actual = pattern === 'any' ? result.any : result.patterns[pattern]
-  const standardError = Math.sqrt((expected * (1 - expected)) / TRIALS)
-  expect(Math.abs(actual - expected)).toBeLessThan(4 * standardError)
+  expect(withinFourSigma(actual, expected)).toBe(true)
 })

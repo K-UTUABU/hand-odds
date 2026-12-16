@@ -95,7 +95,7 @@ test('デッキ枚数を空にすると、誤りが出る', async () => {
   await userEvent.clear(screen.getByLabelText('デッキ枚数'))
   expect(screen.getByRole('alert')).toHaveTextContent('デッキ枚数は 1〜100 の整数で入力してください')
 })
-test('グループの枚数を入れると、その他が減る。超えると誤りでその他が消える', async () => {
+test('グループの枚数を入れると、その他が減る。超えると誤りでその他が — になる', async () => {
   render(<App />)
   await userEvent.type(screen.getByLabelText('グループ1の枚数'), '9')
   expect(screen.getByText('その他 31 枚（自動）')).toBeInTheDocument()
@@ -103,7 +103,8 @@ test('グループの枚数を入れると、その他が減る。超えると�
   await userEvent.clear(count); await userEvent.type(count, '41')
   expect(within(screen.getByRole('region', { name: '② グループ' })).getByRole('alert'))
     .toHaveTextContent('グループの合計（41枚）がデッキ枚数を超えています')
-  expect(screen.queryByText(/その他 .* 枚（自動）/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/その他 \d+ 枚（自動）/)).not.toBeInTheDocument()
+  expect(screen.getByText('その他 — 枚（自動）')).toBeInTheDocument()
 })
 test('グループを削除すると、そのグループを使う条件が消える', async () => {
   render(<App />)
@@ -119,4 +120,19 @@ test('選択肢の並び：グループは最後がその他、領域は初手�
     within(screen.getByLabelText(label)).getAllByRole('option').map(o => o.textContent)
   expect(names('パターン1・条件1のグループ')).toEqual(['グループ1', 'その他'])
   expect(names('パターン1・条件1の領域')).toEqual(['● 初手', '● 領域1', '● 山札'])
+})
+test('誤りのあるデッキ枚数の欄は、誤りの文を aria-describedby で指す', async () => {
+  render(<App />)
+  const deck = screen.getByLabelText('デッキ枚数')
+  expect(deck).not.toHaveAttribute('aria-describedby')
+  await userEvent.clear(deck)
+  const id = deck.getAttribute('aria-describedby')
+  expect(id).toBeTruthy()
+  expect(document.getElementById(id!)).toBe(screen.getByRole('alert'))
+})
+test('デッキ枚数が誤りでも、その他の行は残り、— と「未定」になる', async () => {
+  render(<App />)
+  await userEvent.clear(screen.getByLabelText('デッキ枚数'))
+  const line = screen.getByText('その他 — 枚（自動）')
+  expect(line).toHaveTextContent('未定')
 })

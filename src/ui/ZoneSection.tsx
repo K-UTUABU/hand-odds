@@ -50,8 +50,8 @@ export default function ZoneSection({ state, errors, dispatch }: SectionProps) {
                 <input type="text" aria-label={`領域${i + 1}の名前`} placeholder="例：シールド" value={z.name}
                   onChange={e => dispatch({ type: 'updateZone', id: z.id, patch: { name: e.target.value } })}
                   style={{ color: zoneColor(state, z.id) }}
-                  className="min-w-0 flex-1 rounded-md border border-line bg-field px-1.5 py-0.5 text-sm" />
-                <button type="button" aria-label={`${name}を削除`} className="text-sm text-muted underline"
+                  className="min-w-0 flex-1 rounded-md border border-line bg-field px-1.5 py-0.5 text-sm placeholder:text-muted" />
+                <button type="button" aria-label={`${name}を削除`} className="inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-1 text-sm text-muted underline"
                   onClick={() => dispatch({ type: 'removeZone', id: z.id })}>削除</button>
               </div>
               <div className="mt-auto flex items-center gap-1">

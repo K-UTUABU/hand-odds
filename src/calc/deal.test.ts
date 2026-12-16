@@ -110,3 +110,20 @@ test('上限いっぱいの入力で 10 万回が 1 秒以内', () => {
   const ms = performance.now() - start
   expect(ms).toBeLessThan(1000)
 })
+
+test('領域が 2 つ以上でも、初手・各領域・山札の確率が手計算に一致する', () => {
+  const trials = 200_000
+  const check = (zones: ReturnType<typeof z>[], place: string, expected: number, seed: number) => {
+    const input: TableInput = { deckSize: 40, handSize: 5, zones, groups: [g('a', 4)],
+      patterns: [p('p1', [c('a', place, 1)])] }
+    const v = simulate(input, { trials, seed }).patterns[0]
+    expect(Math.abs(v - expected)).toBeLessThanOrEqual(width(expected, trials))
+  }
+  const five = 1 - choose(36, 5) / choose(40, 5)
+  const two = [z('s1', 5), z('s2', 5)]
+  check(two, 's2', five, 31) // 領域 1 → 領域 2 の境界
+  check(two, 's1', five, 32)
+  check(two, HAND, five, 33)
+  check(two, DECK, 1 - choose(36, 25) / choose(40, 25), 34) // 山札は 40 − 15 = 25 枚
+  check([...two, z('s3', 5)], 's3', five, 35) // 最後の領域の境界
+})

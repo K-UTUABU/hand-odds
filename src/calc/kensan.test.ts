@@ -16,6 +16,17 @@ const cond = (id: string, groupId: string, min: number, max: number | null): Con
   max,
 })
 const atLeastOne = (id: string, groupId: string) => cond(id, groupId, 1, null)
+/** 初手以外の領域への条件（6 番以降） */
+const condIn = (id: string, groupId: string, zoneId: string, min: number, max: number | null): Condition => ({
+  ...cond(id, groupId, min, max),
+  zoneId,
+})
+/** 6〜9 番の共通の入力：デッキ 40、初手 5、シールド 5、A 4（残り 36 はその他） */
+const withShield = (conditions: Condition[]): TableInput => ({
+  deckSize: 40, handSize: 5, zones: [{ id: 'S', name: 'シールド', size: 5 }],
+  groups: [group('A', 4)],
+  patterns: [pattern('p1', conditions)],
+})
 const pattern = (id: string, conditions: Condition[]): Pattern => ({ id, name: id, conditions })
 
 const cases: { no: number; input: TableInput; pattern: number | 'any'; expected: number }[] = [
@@ -76,6 +87,24 @@ const cases: { no: number; input: TableInput; pattern: number | 'any'; expected:
     },
     pattern: 'any',
     expected: 0.270392,
+  },
+  // 6. A をシールドに 1枚以上
+  { no: 6, input: withShield([condIn('c1', 'A', 'S', 1, null)]), pattern: 0, expected: 0.427071 },
+  // 7. A 4枚すべてがシールドに入る（4枚以上・4枚以下）
+  { no: 7, input: withShield([condIn('c1', 'A', 'S', 4, 4)]), pattern: 0, expected: 0.000055 },
+  // 8. A を初手に 1枚以上、かつシールドに 1枚以上
+  {
+    no: 8,
+    input: withShield([condIn('c1', 'A', HAND, 1, null), condIn('c2', 'A', 'S', 1, null)]),
+    pattern: 0,
+    expected: 0.154010,
+  },
+  // 9. A を初手に 1枚以上、かつシールドに 1枚も入らない（0枚以上・0枚以下）
+  {
+    no: 9,
+    input: withShield([condIn('c1', 'A', HAND, 1, null), condIn('c2', 'A', 'S', 0, 0)]),
+    pattern: 0,
+    expected: 0.273061,
   },
 ]
 

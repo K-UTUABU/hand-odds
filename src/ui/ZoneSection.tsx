@@ -31,7 +31,7 @@ export default function ZoneSection({ state, errors, dispatch }: SectionProps) {
           <p className="mt-auto" aria-hidden="true">
             <span className="text-3xl font-bold">{ok ? rest : '—'}</span> <span className="text-sm text-muted">枚（自動）</span>
           </p>
-          {ok && <span className="sr-only">{`${rest} 枚（自動）`}</span>}
+          <span className="sr-only">{ok ? `${rest} 枚（自動）` : '未定'}</span>
         </div>
         <div className={cardCls} style={cardStyle(zoneColor(state, HAND))}>
           <p className="text-sm text-zone-hand">初手</p>

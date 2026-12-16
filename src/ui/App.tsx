@@ -3,13 +3,15 @@ import { check } from '@/calc/check'
 import { initialTable, tableReducer } from '@/state/tableReducer'
 import GroupSection from '@/ui/GroupSection'
 import PatternSection from '@/ui/PatternSection'
+import ResultPanel from '@/ui/ResultPanel'
 import ZoneSection from '@/ui/ZoneSection'
 
 const panelCls = 'space-y-4 rounded-2xl border border-line bg-panel/80 p-4'
 
 export default function App() {
   const [state, dispatch] = useReducer(tableReducer, initialTable)
-  const props = { state, errors: check(state), dispatch }
+  const errors = check(state)
+  const props = { state, errors, dispatch }
   return (
     <main className="mx-auto max-w-[1100px] p-4">
       <header className="mb-4">
@@ -24,6 +26,7 @@ export default function App() {
         </div>
         <section aria-labelledby="result-h" className={`${panelCls} self-start`}>
           <h2 id="result-h" className="tracking-widest text-muted">結果</h2>
+          <ResultPanel input={state} hasErrors={errors.length > 0} />
         </section>
       </div>
     </main>

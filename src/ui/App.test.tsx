@@ -70,6 +70,7 @@ test('配る枚数の合計がデッキを超えると誤りが出て、山札�
   await userEvent.clear(zone); await userEvent.type(zone, '20')
   expect(screen.getByRole('alert')).toHaveTextContent('配る枚数の合計（40枚）がデッキ枚数を超えています')
   expect(screen.getByText('—')).toBeInTheDocument()
+  expect(screen.getByText('未定')).toBeInTheDocument()
 })
 test('最小が最大より大きいと、条件の行に誤りが出る', async () => {
   render(<App />)

@@ -38,7 +38,8 @@ export default function ConditionRow({ state, errors, dispatch, pattern, pName, 
       <NumberInput label={`${label}の最大`} value={c.max} errors={errors} field={field} className="w-12"
         onChange={(v, bad) => update({ max: maxFromInput(v, bad) })} />
       <span className="whitespace-nowrap">枚以下</span>
-      <button type="button" aria-label={`${label}を削除`} className={btnCls}
+      <button type="button" aria-label={`${label}を削除`}
+        className={`${btnCls} inline-flex min-h-6 min-w-6 items-center justify-center px-1.5 py-1`}
         onClick={() => dispatch({ type: 'removeCondition', patternId: pattern.id, conditionId: c.id })}>×</button>
       <FieldErrors errors={errors} field={field} />
     </div>

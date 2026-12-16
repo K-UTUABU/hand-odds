@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { simulate } from '@/calc/deal'
 import { LIMITS, type Probabilities, type TableInput } from '@/calc/model'
 
@@ -13,18 +13,22 @@ const DELAY_MS = 300
 export function useSimulation(input: TableInput, enabled: boolean, run: typeof simulate = simulate) {
   const [stored, setStored] = useState<{ input: TableInput; result: Probabilities } | null>(null)
 
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
   useEffect(() => {
     if (!enabled) return
-    const id = setTimeout(() => {
+    const id = timer.current = setTimeout(() => {
       setStored({ input, result: run(input, { trials: LIMITS.trials, seed: AUTO_SEED }) })
     }, DELAY_MS)
     return () => clearTimeout(id)
   }, [input, enabled, run])
 
   const rerun = useCallback(() => {
-    if (enabled) setStored({ input, result: run(input, { trials: LIMITS.trials, seed: Date.now() }) })
+    if (!enabled) return
+    clearTimeout(timer.current) // 予約中の自動計算が、このあと結果を上書きしないように
+    setStored({ input, result: run(input, { trials: LIMITS.trials, seed: Date.now() }) })
   }, [input, enabled, run])
 
-  if (!enabled) return { result: null, pending: false, rerun }
-  return { result: stored?.result ?? null, pending: !stored || stored.input !== input, rerun }
+  if (!enabled) return { result: null, resultInput: null, pending: false, rerun }
+  return { result: stored?.result ?? null, resultInput: stored?.input ?? null, pending: !stored || stored.input !== input, rerun }
 }

@@ -14,33 +14,37 @@ const gradient = 'bg-linear-to-r from-[#7aa2ff] to-[#c084fc]'
 const margin = (r: Probabilities) =>
   Math.max(...[...r.patterns, r.any].map(p => 3 * Math.sqrt(p * (1 - p) / LIMITS.trials) * 100))
 
-function Bar({ value, name, first }: { value: number | null; name: string; first: boolean }) {
-  const pct = value === null ? 0 : value * 100
+/** value は見える文字（formatPercent1）と同じ丸めで読み上げる。無いときは値を持たない */
+function Bar({ value, name, first }: { value: number | undefined; name: string; first: boolean }) {
+  const label = value === undefined ? undefined : formatPercent1(value)
   return (
     <div role="meter" aria-label={name} aria-valuemin={0} aria-valuemax={100}
-      aria-valuenow={Math.round(pct * 10) / 10} className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-      <div className={`h-full rounded-full ${first ? gradient : 'bg-accent'}`} style={{ width: `${pct}%` }} />
+      aria-valuenow={label === undefined ? undefined : Number(label.replace('%', ''))}
+      aria-valuetext={label ?? '未計算'} className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+      <div className={`h-full rounded-full ${first ? gradient : 'bg-accent'}`} style={{ width: `${(value ?? 0) * 100}%` }} />
     </div>
   )
 }
 
 export default function ResultPanel({ input, hasErrors, runSimulation }: Props) {
-  const { result, pending, rerun } = useSimulation(input, !hasErrors, runSimulation)
+  const { result, resultInput, pending, rerun } = useSimulation(input, !hasErrors, runSimulation)
   if (hasErrors) return <p className="text-muted">入力を直すと、確率が表示されます</p>
   const text = (p: number | undefined) => (p === undefined ? '—' : formatPercent1(p))
   return (
     <div>
-      <div data-testid="results" aria-busy={pending} className={`space-y-3 ${pending ? 'opacity-60' : ''}`}>
+      <div data-testid="results" aria-busy={pending} className={`space-y-3 ${pending ? 'opacity-80' : ''}`}>
         {input.patterns.map((p, i) => {
           const name = displayName(p, i, 'パターン')
           const first = i === 0
+          // 計算待ちのあいだは前の入力の結果なので、パターンの番号ではなく id で対応づける
+          const value = result?.patterns[resultInput?.patterns.findIndex(q => q.id === p.id) ?? -1]
           return (
             <div key={p.id} className={`${cardCls} ${first ? 'border-[#c084fc] bg-[#c084fc]/10 shadow-[0_0_12px_rgba(192,132,252,0.4)]' : 'border-line'}`}>
               <p className="text-sm text-muted">{name}</p>
               <p className={`font-bold ${first ? `text-4xl ${gradient} bg-clip-text text-transparent` : 'text-3xl'}`}>
-                {text(result?.patterns[i])}
+                {text(value)}
               </p>
-              <Bar value={result?.patterns[i] ?? null} name={name} first={first} />
+              <Bar value={value} name={name} first={first} />
             </div>
           )
         })}

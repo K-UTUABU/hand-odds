@@ -1,6 +1,10 @@
-import type { DeckInput, InputError } from '@/calc/types'
-import type { Action } from '@/state/deckReducer'
+import type { InputError, TableInput } from '@/calc/model'
+import type { TableAction } from '@/state/tableReducer'
 import { parseNumberInput } from '@/ui/numberInput'
+
+/** 入力欄・選択欄の共通の見た目 */
+export const fieldCls = 'rounded-md border border-line bg-field px-1.5 py-0.5 text-ink aria-invalid:border-danger'
+export const btnCls = 'rounded-md border border-line px-2 py-0.5 text-accent disabled:opacity-40'
 
 /** NaN（空欄）は空文字で表示する */
 const toText = (v: number | null) => (v === null || Number.isNaN(v) ? '' : v)
@@ -26,7 +30,7 @@ export function NumberInput({ label, value, onChange, errors, field, className =
         onChange(parseNumberInput(value, validity.badInput), validity.badInput)
       }}
       onChange={() => {}}
-      className={`${className} rounded border border-gray-400 px-1 py-0.5 aria-invalid:border-red-600`}
+      className={`${className} ${fieldCls}`}
     />
   )
 }
@@ -34,8 +38,8 @@ export function NumberInput({ label, value, onChange, errors, field, className =
 /** 指定した欄の誤りを、role="alert" で出す */
 export function FieldErrors({ errors, field }: { errors: InputError[]; field: string }) {
   return errors.filter(e => e.field === field).map(e => (
-    <p key={e.message} role="alert" className="w-full text-sm text-red-700">{e.message}</p>
+    <p key={e.message} role="alert" className="w-full text-sm text-danger">{e.message}</p>
   ))
 }
 
-export type SectionProps = { state: DeckInput; errors: InputError[]; dispatch: React.Dispatch<Action> }
+export type SectionProps = { state: TableInput; errors: InputError[]; dispatch: React.Dispatch<TableAction> }

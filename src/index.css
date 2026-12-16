@@ -1,1 +1,29 @@
 @import "tailwindcss";
+
+@theme {
+  --color-bg: #0b0f1a;
+  --color-panel: #141a2e;
+  --color-ink: #dbe4ff;
+  --color-muted: #9aa8cc;
+  --color-line: #2a3558;
+  --color-field: #1c2442;
+  --color-accent: #7aa2ff;
+  --color-danger: #f87171;
+  --color-zone-hand: #7aa2ff;
+  --color-zone-1: #c084fc;
+  --color-zone-2: #4ade80;
+  --color-zone-3: #fb923c;
+  --color-zone-deck: #94a3b8;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--color-bg), var(--color-panel)) fixed;
+  color: var(--color-ink);
+}
+
+/* ネイティブの選択欄もダークにする（Windows の選択肢の一覧も読める色に） */
+select, option {
+  background-color: var(--color-field);
+  color: var(--color-ink);
+}

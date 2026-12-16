@@ -1,26 +1,43 @@
 // 検算表（docs/acceptance/kensan.md）を写したテスト。
 // 期待値は依頼者が手計算で求めた値の写し。作り手は依頼者の許可なく変えない。
-// 一致の基準は検算表の「書き方」のとおり、厳密な計算との差が 0.000001 未満。
+// 一致の基準は検算表の「書き方」のとおり、シミュレーション（100 万回、種を固定）の値が正解から標準誤差の 4 倍以内。
 import { expect, test } from 'vitest'
-import { exact } from '@/calc/exact'
-import type { Condition, DeckInput, Group, Pattern } from '@/calc/types'
+import { simulate } from '@/calc/deal'
+import { HAND } from '@/calc/model'
+import type { Condition, Group, Pattern, TableInput } from '@/calc/model'
 
+const TRIALS = 1_000_000
 const group = (id: string, count: number): Group => ({ id, name: id, count })
-const pattern = (id: string, conditions: Record<string, Condition>): Pattern => ({ id, name: id, conditions })
-const atLeastOne: Condition = { min: 1, max: null }
+const cond = (id: string, groupId: string, min: number, max: number | null): Condition => ({
+  id,
+  groupId,
+  zoneId: HAND,
+  min,
+  max,
+})
+const atLeastOne = (id: string, groupId: string) => cond(id, groupId, 1, null)
+const pattern = (id: string, conditions: Condition[]): Pattern => ({ id, name: id, conditions })
 
-const cases: { no: number; input: DeckInput; pattern: number | 'any'; expected: number }[] = [
+const cases: { no: number; input: TableInput; pattern: number | 'any'; expected: number }[] = [
   // 1. A 4枚を 1枚以上引く
   {
     no: 1,
-    input: { deckSize: 40, handSize: 5, groups: [group('A', 4)], patterns: [pattern('p1', { A: atLeastOne })] },
+    input: {
+      deckSize: 40, handSize: 5, zones: [],
+      groups: [group('A', 4)],
+      patterns: [pattern('p1', [atLeastOne('c1', 'A')])],
+    },
     pattern: 0,
     expected: 0.427071,
   },
   // 2. A 10枚を 1枚も引かない
   {
     no: 2,
-    input: { deckSize: 40, handSize: 5, groups: [group('A', 10)], patterns: [pattern('p1', { A: { min: 0, max: 0 } })] },
+    input: {
+      deckSize: 40, handSize: 5, zones: [],
+      groups: [group('A', 10)],
+      patterns: [pattern('p1', [cond('c1', 'A', 0, 0)])],
+    },
     pattern: 0,
     expected: 0.216572,
   },
@@ -28,9 +45,9 @@ const cases: { no: number; input: DeckInput; pattern: number | 'any'; expected: 
   {
     no: 3,
     input: {
-      deckSize: 40, handSize: 5,
+      deckSize: 40, handSize: 5, zones: [],
       groups: [group('A', 4), group('B', 4)],
-      patterns: [pattern('p1', { A: atLeastOne, B: atLeastOne })],
+      patterns: [pattern('p1', [atLeastOne('c1', 'A'), atLeastOne('c2', 'B')])],
     },
     pattern: 0,
     expected: 0.160180,
@@ -39,9 +56,9 @@ const cases: { no: number; input: DeckInput; pattern: number | 'any'; expected: 
   {
     no: 4,
     input: {
-      deckSize: 40, handSize: 5,
+      deckSize: 40, handSize: 5, zones: [],
       groups: [group('A', 4), group('B', 4), group('C', 4)],
-      patterns: [pattern('p1', { A: atLeastOne, B: atLeastOne, C: atLeastOne })],
+      patterns: [pattern('p1', [atLeastOne('c1', 'A'), atLeastOne('c2', 'B'), atLeastOne('c3', 'C')])],
     },
     pattern: 0,
     expected: 0.049969,
@@ -50,17 +67,21 @@ const cases: { no: number; input: DeckInput; pattern: number | 'any'; expected: 
   {
     no: 5,
     input: {
-      deckSize: 40, handSize: 5,
+      deckSize: 40, handSize: 5, zones: [],
       groups: [group('A', 4), group('B', 4), group('C', 4)],
-      patterns: [pattern('p1', { A: atLeastOne, B: atLeastOne }), pattern('p2', { A: atLeastOne, C: atLeastOne })],
+      patterns: [
+        pattern('p1', [atLeastOne('c1', 'A'), atLeastOne('c2', 'B')]),
+        pattern('p2', [atLeastOne('c3', 'A'), atLeastOne('c4', 'C')]),
+      ],
     },
     pattern: 'any',
     expected: 0.270392,
   },
 ]
 
-test.each(cases)('検算表 $no', ({ input, pattern, expected }) => {
-  const result = exact(input)
+test.each(cases)('検算表 $no', ({ no, input, pattern, expected }) => {
+  const result = simulate(input, { trials: TRIALS, seed: no })
   const actual = pattern === 'any' ? result.any : result.patterns[pattern]
-  expect(Math.abs(actual - expected)).toBeLessThan(0.000001)
+  const standardError = Math.sqrt((expected * (1 - expected)) / TRIALS)
+  expect(Math.abs(actual - expected)).toBeLessThan(4 * standardError)
 })

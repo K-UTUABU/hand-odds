@@ -7,7 +7,8 @@ import { zoneColor } from '@/ui/zoneColor'
 const cardStyle = (color: string) => ({
   borderColor: color, boxShadow: `0 0 12px color-mix(in srgb, ${color} 40%, transparent)`,
 })
-const cardCls = 'min-w-0 rounded-xl border bg-field/40 p-2'
+const cardCls = 'flex min-h-28 min-w-0 flex-col rounded-xl border bg-field/40 p-2'
+const bigNum = 'w-[4.5rem] text-2xl font-bold'
 
 export default function ZoneSection({ state, errors, dispatch }: SectionProps) {
   const { deckSize, handSize, zones } = state
@@ -24,28 +25,40 @@ export default function ZoneSection({ state, errors, dispatch }: SectionProps) {
         枚
       </label>
       <FieldErrors errors={errors} field="deckSize" />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
         <div className={cardCls} style={cardStyle(zoneColor(state, 'deck'))}>
-          <p className="text-sm text-muted">山札（残り）</p>
-          <p className="text-2xl font-bold">{ok ? `${rest} 枚（自動）` : '—'}</p>
+          <p className="text-sm text-zone-deck">山札（残り）</p>
+          <p className="mt-auto" aria-hidden="true">
+            <span className="text-3xl font-bold">{ok ? rest : '—'}</span> <span className="text-sm text-muted">枚（自動）</span>
+          </p>
+          {ok && <span className="sr-only">{`${rest} 枚（自動）`}</span>}
         </div>
         <div className={cardCls} style={cardStyle(zoneColor(state, HAND))}>
           <p className="text-sm text-zone-hand">初手</p>
-          <NumberInput label="初手の枚数" value={handSize} errors={errors} field="handSize"
-            onChange={value => dispatch({ type: 'setHandSize', value })} />
+          <div className="mt-auto flex items-center gap-1">
+            <NumberInput label="初手の枚数" value={handSize} errors={errors} field="handSize" className={bigNum}
+              onChange={value => dispatch({ type: 'setHandSize', value })} />
+            <span className="text-sm text-muted">枚</span>
+          </div>
           <FieldErrors errors={errors} field="handSize" />
         </div>
         {zones.map((z, i) => {
           const name = displayName(z, i, '領域')
           return (
             <div key={z.id} className={cardCls} style={cardStyle(zoneColor(state, z.id))}>
-              <input type="text" aria-label={`領域${i + 1}の名前`} placeholder="例：シールド" value={z.name}
-                onChange={e => dispatch({ type: 'updateZone', id: z.id, patch: { name: e.target.value } })}
-                className="w-full rounded-md border border-line bg-field px-1.5 py-0.5 text-sm" />
-              <NumberInput label={`${name}の枚数`} value={z.size} errors={errors} field={`zone:${z.id}`}
-                onChange={size => dispatch({ type: 'updateZone', id: z.id, patch: { size } })} />
-              <button type="button" aria-label={`${name}を削除`} className={`${btnCls} ml-1`}
-                onClick={() => dispatch({ type: 'removeZone', id: z.id })}>削除</button>
+              <div className="flex items-start gap-1">
+                <input type="text" aria-label={`領域${i + 1}の名前`} placeholder="例：シールド" value={z.name}
+                  onChange={e => dispatch({ type: 'updateZone', id: z.id, patch: { name: e.target.value } })}
+                  style={{ color: zoneColor(state, z.id) }}
+                  className="min-w-0 flex-1 rounded-md border border-line bg-field px-1.5 py-0.5 text-sm" />
+                <button type="button" aria-label={`${name}を削除`} className="text-sm text-muted underline"
+                  onClick={() => dispatch({ type: 'removeZone', id: z.id })}>削除</button>
+              </div>
+              <div className="mt-auto flex items-center gap-1">
+                <NumberInput label={`${name}の枚数`} value={z.size} errors={errors} field={`zone:${z.id}`} className={bigNum}
+                  onChange={size => dispatch({ type: 'updateZone', id: z.id, patch: { size } })} />
+                <span className="text-sm text-muted">枚</span>
+              </div>
               <FieldErrors errors={errors} field={`zone:${z.id}`} />
             </div>
           )

@@ -111,3 +111,11 @@ test('グループを削除すると、そのグループを使う条件が消�
   await userEvent.click(screen.getByRole('button', { name: 'グループ1を削除' }))
   expect(screen.queryByLabelText('パターン1・条件1のグループ')).not.toBeInTheDocument()
 })
+test('選択肢の並び：グループは最後がその他、領域は初手・追加した領域・山札', async () => {
+  render(<App />)
+  await addZone(); await addCondition()
+  const names = (label: string) =>
+    within(screen.getByLabelText(label)).getAllByRole('option').map(o => o.textContent)
+  expect(names('パターン1・条件1のグループ')).toEqual(['グループ1', 'その他'])
+  expect(names('パターン1・条件1の領域')).toEqual(['● 初手', '● 領域1', '● 山札'])
+})

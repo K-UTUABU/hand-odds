@@ -16,9 +16,13 @@
   --color-zone-deck: #94a3b8;
 }
 
+html {
+  min-height: 100%;
+  background: var(--color-bg) linear-gradient(160deg, var(--color-bg), var(--color-panel)) fixed;
+}
+
 body {
   min-height: 100vh;
-  background: linear-gradient(160deg, var(--color-bg), var(--color-panel)) fixed;
   color: var(--color-ink);
 }
 
